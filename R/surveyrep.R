@@ -1719,9 +1719,15 @@ SE.svrepstat<-function(object,...){
   }
   vv<-as.matrix(attr(object,"var"))
   if (!is.null(dim(object)) && length(object)==length(vv))
-    sqrt(vv)
-  else
-    sqrt(diag(vv))
+    return(sqrt(vv))
+  rval<-sqrt(diag(vv))
+  ## replicate variance matrices often lack dimnames; label SEs like the
+  ## estimates (as SE.svystat does) so svyby() columns are se.<name>, not se1.
+  ## A single SE stays unnamed so svyby() still gives a column called "se".
+  if (is.null(names(rval)) && !is.null(names(object)) &&
+      length(rval)==length(object) && length(rval)>1)
+    names(rval)<-names(object)
+  rval
 }
 
 print.svrepstat<-function(x,...){
